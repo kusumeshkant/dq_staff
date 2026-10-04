@@ -78,6 +78,13 @@ class LoginController extends GetxController {
       debugPrint('[LoginController] login complete — routing to HomePage');
       Get.offAllNamed(AppRoutes.home);
     } on AppAccessException catch (e) {
+      if (e.code == 'NOT_FOUND') {
+        // Signed in to Firebase, but no DQ account yet: a staff signup that
+        // stopped before verifying the email / redeeming the invite. Finish it.
+        debugPrint('[LoginController] no account yet — routing to InviteCodePage');
+        Get.offAllNamed(AppRoutes.invite);
+        return;
+      }
       // The backend rejected the account's ROLE. This is never a connectivity
       // problem, so it must not fall through to the network-error bucket —
       // which is exactly what used to happen and left staff staring at

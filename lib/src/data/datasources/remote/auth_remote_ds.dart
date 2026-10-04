@@ -96,20 +96,6 @@ class AuthRemoteDs {
     }
   ''';
 
-  /// Invite-gated staff signup.
-  ///
-  /// Replaces the previous registerAsCustomer call, which created the account
-  /// with the customer role and so produced an account that
-  /// validateAppAccess(STAFF) then refused — no invited staff member could get
-  /// into this app at all.
-  static const _registerStaffWithInviteMutation = r'''
-    mutation RegisterStaffWithInvite($token: String!, $name: String) {
-      registerStaffWithInvite(token: $token, name: $name) {
-        id name email role roles storeId
-      }
-    }
-  ''';
-
   Future<void> loginWithEmail(String email, String password) async {
     _logRequest('loginWithEmail [Firebase]', {'email': email});
     try {
@@ -130,33 +116,6 @@ class AuthRemoteDs {
       debugPrint('╚══ [StaffAuth] registerWithEmail ✗  $e');
       rethrow;
     }
-  }
-
-  /// Creates the backend staff record from an admin-issued invite code.
-  ///
-  /// The name is set by the same mutation, so there is no follow-up
-  /// updateProfile call — one round trip, and no window in which the account
-  /// exists without its name.
-  Future<void> registerInBackend(String name, String inviteCode) async {
-    _logRequest('registerInBackend [registerStaffWithInvite]',
-        {'name': name, 'token': inviteCode});
-    final result = await _client.mutate(
-      MutationOptions(
-        document: gql(_registerStaffWithInviteMutation),
-        variables: {'token': inviteCode, 'name': name},
-      ),
-    );
-    if (result.hasException) {
-      _logError('registerInBackend', result.exception!);
-      // Pass the backend message through verbatim — invite errors ("expired",
-      // "issued to a different email") are already written for the user, and a
-      // categorised placeholder would hide the one thing they need to know.
-      if (result.exception!.graphqlErrors.isNotEmpty) {
-        throw Exception(result.exception!.graphqlErrors.first.message);
-      }
-      throw Exception(_errorMessage(result.exception!));
-    }
-    _logSuccess('registerInBackend', name);
   }
 
   Future<void> updateProfileName(String name) async {
