@@ -1,3 +1,5 @@
+import 'package:dq_staff/design_system/design_system.dart';
+import 'package:dq_staff/src/utils/responsive/responsive.dart';
 import 'package:dq_staff/widgets/app_glass_card.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -60,14 +62,17 @@ class OrdersPage extends StatelessWidget {
           )?.then((_) => c.loadOrders()),
           child: const Icon(Icons.qr_code_scanner_rounded, color: Colors.white),
         ),
-        body: Column(
+        body: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: context.maxContentWidth),
+            child: Column(
           children: [
             // Staff detail card
             _StaffDetailCard(session: session),
 
             // Stats row
             Obx(() => Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  padding: EdgeInsets.fromLTRB(context.pagePadding, AppSpacing.sm, context.pagePadding, 0),
                   child: Row(
                     children: [
                       _StatChip(
@@ -76,39 +81,39 @@ class OrdersPage extends StatelessWidget {
                         color: AppTheme.primary,
                         icon: Icons.receipt_long_rounded,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       _StatChip(
                         label: 'Failed',
                         value: c.failedCount,
-                        color: Colors.red,
+                        color: AppColors.error,
                         icon: Icons.cancel_rounded,
                         onTap: () => Get.to(() => const FailedOrdersPage()),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       _StatChip(
                         label: 'My Done',
                         value: c.myCompletedCount,
-                        color: Colors.green,
+                        color: AppColors.success,
                         icon: Icons.check_circle_rounded,
                         onTap: () =>
                             Get.find<HomeController>().goToTab(2),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       _StatChip(
                         label: 'Completed',
                         value: c.completedCount,
-                        color: Colors.teal,
+                        color: AppColors.info,
                         icon: Icons.done_all_rounded,
                         onTap: () => Get.to(() => const CompletedOrdersPage()),
                       ),
                     ],
                   ),
                 )),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
 
             // Search bar
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: EdgeInsets.fromLTRB(context.pagePadding, AppSpacing.sm, context.pagePadding, 0),
               child: Row(
                 children: [
                   Expanded(
@@ -125,11 +130,11 @@ class OrdersPage extends StatelessWidget {
                       onSubmitted: (_) => c.searchByOrderId(),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Obx(() => c.isSearching.value
                       ? const SizedBox(
-                          width: 42,
-                          height: 42,
+                          width: AppSizes.touchTarget - 6,
+                          height: AppSizes.touchTarget - 6,
                           child: Center(
                               child: SizedBox(
                                   width: 20,
@@ -142,7 +147,7 @@ class OrdersPage extends StatelessWidget {
                             backgroundColor:
                                 AppTheme.primary.withValues(alpha: 0.2),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                                borderRadius: BorderRadius.circular(AppRadius.md - 2)),
                           ),
                           icon: const Icon(Icons.arrow_forward_rounded,
                               color: AppTheme.primary),
@@ -150,7 +155,7 @@ class OrdersPage extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
 
             // Orders list
             Expanded(
@@ -185,7 +190,8 @@ class OrdersPage extends StatelessWidget {
                   onRefresh: c.loadOrders,
                   color: AppTheme.primary,
                   child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                    padding: EdgeInsets.fromLTRB(
+                        context.pagePadding, 0, context.pagePadding, 100),
                     itemCount: c.activeOrders.length,
                     itemBuilder: (_, i) => _OrderCard(
                       order: c.activeOrders[i],
@@ -196,6 +202,8 @@ class OrdersPage extends StatelessWidget {
               }),
             ),
           ],
+            ),
+          ),
         ),
     );
   }
@@ -269,7 +277,9 @@ class _OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
       onTap: onTap,
       child: AppGlassCard(
         margin: const EdgeInsets.only(bottom: 12),
@@ -280,9 +290,9 @@ class _OrderCard extends StatelessWidget {
             Container(
               width: 10,
               height: 10,
-              margin: const EdgeInsets.only(right: 12),
+              margin: const EdgeInsets.only(right: AppSpacing.md),
               decoration: BoxDecoration(
-                color: _statusColor(order.status),
+                color: AppColors.statusColor(order.status),
                 shape: BoxShape.circle,
               ),
             ),
@@ -305,22 +315,22 @@ class _OrderCard extends StatelessWidget {
                       if (order.isFlagged)
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                              horizontal: AppSpacing.xs + 2, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.red.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                                color: Colors.red.withValues(alpha: 0.4)),
+                            color: AppColors.errorSubtle,
+                            borderRadius:
+                                BorderRadius.circular(AppRadius.sm - 2),
+                            border: Border.all(color: AppColors.errorBorder),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.flag_rounded,
-                                  color: Colors.red, size: 11),
+                                  color: AppColors.error, size: 11),
                               SizedBox(width: 3),
                               Text('Issue',
                                   style: TextStyle(
-                                      color: Colors.red, fontSize: 10)),
+                                      color: AppColors.error, fontSize: 10)),
                             ],
                           ),
                         ),
@@ -370,22 +380,14 @@ class _OrderCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            _StatusBadge(status: order.status),
+            const SizedBox(width: AppSpacing.sm),
+            DsStatusBadge(status: order.status),
           ],
         ),
       ),
+      ),
     );
   }
-
-  Color _statusColor(String status) => switch (status.toLowerCase()) {
-        'pending'   => Colors.grey.shade400,
-        'preparing' => Colors.orange.shade400,
-        'ready'     => Colors.blue.shade400,
-        'completed' => Colors.green.shade400,
-        'cancelled' => Colors.red.shade400,
-        _           => Colors.orange.shade300,
-      };
 }
 
 // ── Staff Detail Card ─────────────────────────────────────────────────────────
@@ -405,7 +407,8 @@ class _StaffDetailCard extends StatelessWidget {
       final isAdmin = user.isAdmin;
 
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pageHorizontal, AppSpacing.md, AppSpacing.pageHorizontal, AppSpacing.xs),
         child: AppGlassCard(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -455,12 +458,12 @@ class _StaffDetailCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: (isAdmin ? Colors.purple : AppTheme.primary)
+                            color: (isAdmin ? AppColors.primary : AppTheme.primary)
                                 .withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color:
-                                  (isAdmin ? Colors.purple : AppTheme.primary)
+                                  (isAdmin ? AppColors.primary : AppTheme.primary)
                                       .withValues(alpha: 0.5),
                             ),
                           ),
@@ -468,7 +471,7 @@ class _StaffDetailCard extends StatelessWidget {
                             isAdmin ? 'Admin' : 'Staff',
                             style: TextStyle(
                               color:
-                                  isAdmin ? Colors.purple : AppTheme.primary,
+                                  isAdmin ? AppColors.primary : AppTheme.primary,
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.5,
@@ -507,15 +510,15 @@ class _StaffDetailCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: Colors.teal.withValues(alpha: 0.15),
+                              color: AppColors.infoSubtle,
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                  color: Colors.teal.withValues(alpha: 0.4)),
+                                  color: AppColors.infoBorder),
                             ),
                             child: Text(
                               store!.storeCode!,
                               style: const TextStyle(
-                                  color: Colors.teal,
+                                  color: AppColors.info,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700),
                             ),
@@ -559,32 +562,3 @@ class _StaffDetailCard extends StatelessWidget {
   }
 }
 
-// ── Status Badge ──────────────────────────────────────────────────────────────
-
-class _StatusBadge extends StatelessWidget {
-  final String status;
-  const _StatusBadge({required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    final (color, label) = switch (status.toLowerCase()) {
-      'pending'   => (Colors.grey.shade500, 'Pending'),
-      'preparing' => (Colors.orange.shade600, 'Preparing'),
-      'ready'     => (Colors.blue.shade500, 'Ready'),
-      'completed' => (Colors.green.shade600, 'Completed'),
-      'cancelled' => (Colors.red.shade600, 'Cancelled'),
-      _           => (Colors.orange.shade400, status),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-      ),
-      child: Text(label,
-          style: TextStyle(
-              color: color, fontSize: 11, fontWeight: FontWeight.w600)),
-    );
-  }
-}

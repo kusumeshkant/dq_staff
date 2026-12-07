@@ -1,3 +1,5 @@
+import 'package:dq_staff/design_system/design_system.dart';
+import 'package:dq_staff/src/utils/responsive/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -33,15 +35,19 @@ class AccessPage extends StatelessWidget {
                 )),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          await ps.load();
-          await c.loadMyRequests();
-        },
-        color: AppTheme.primary,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
-          children: [
+      body: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: context.maxContentWidth),
+          child: RefreshIndicator(
+            onRefresh: () async {
+              await ps.load();
+              await c.loadMyRequests();
+            },
+            color: AppTheme.primary,
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                  context.pagePadding, AppSpacing.xs, context.pagePadding, AppSpacing.huge),
+              children: [
             // ── My Permissions ───────────────────────────────────────────────
             _sectionTitle('My Permissions'),
             const SizedBox(height: 8),
@@ -176,7 +182,7 @@ class AccessPage extends StatelessWidget {
                           fontSize: 12, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
-                    value: c.selectedRequestType.value,
+                    initialValue: c.selectedRequestType.value,
                     dropdownColor: const Color(0xFF1A2B3C),
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
@@ -321,7 +327,9 @@ class AccessPage extends StatelessWidget {
                 children: c.myRequests.map((req) => _RequestHistoryCard(req: req)).toList(),
               );
             }),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -353,7 +361,7 @@ class _PermRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = granted ? Colors.green.shade400 : Colors.white30;
+    final color = granted ? AppColors.success : Colors.white30;
     return Row(
       children: [
         Icon(icon, color: color, size: 18),
@@ -418,9 +426,9 @@ class _GeneratedCodeCard extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 20),
           decoration: BoxDecoration(
-            color: Colors.green.shade900.withValues(alpha: 0.4),
+            color: AppColors.successSubtle,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.green.withValues(alpha: 0.4)),
+            border: Border.all(color: AppColors.successBorder),
           ),
           child: Column(
             children: [
@@ -437,7 +445,7 @@ class _GeneratedCodeCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 '${percent.toStringAsFixed(0)}% discount  ·  expires at $_expiry',
-                style: TextStyle(color: Colors.green.shade300, fontSize: 12),
+                style: const TextStyle(color: AppColors.success, fontSize: 12),
               ),
               const SizedBox(height: 4),
               Text('Read this code aloud to the customer.',
@@ -454,8 +462,8 @@ class _GeneratedCodeCard extends StatelessWidget {
                 icon: const Icon(Icons.copy_rounded, size: 16),
                 label: const Text('Copy Code'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.green.shade400,
-                  side: BorderSide(color: Colors.green.shade400.withValues(alpha: 0.5)),
+                  foregroundColor: AppColors.success,
+                  side: const BorderSide(color: AppColors.successBorder),
                 ),
               ),
             ),
@@ -487,10 +495,10 @@ class _RequestHistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = req['status'] as String? ?? 'pending';
     final statusColor = switch (status) {
-      'approved' => Colors.green.shade400,
-      'rejected' => Colors.red.shade400,
-      'revoked'  => Colors.red.shade300,
-      _          => Colors.orange.shade400,
+      'approved' => AppColors.success,
+      'rejected' => AppColors.error,
+      'revoked'  => AppColors.error,
+      _          => AppColors.warning,
     };
     final typeLabel = switch (req['requestType'] as String? ?? '') {
       'discount'     => 'Discount',

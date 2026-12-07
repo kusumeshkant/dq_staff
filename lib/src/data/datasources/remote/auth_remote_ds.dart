@@ -61,8 +61,8 @@ class AuthRemoteDs {
     }
   ''';
 
-  static const _validateAppAccessMutation = r'''
-    mutation ValidateAppAccess($appId: String!) {
+  static const _validateAppAccessQuery = r'''
+    query ValidateAppAccess($appId: String!) {
       validateAppAccess(appId: $appId) {
         id
         name
@@ -95,6 +95,12 @@ class AuthRemoteDs {
     }
   ''';
 
+  static const _registerAsCustomerMutation = r'''
+    mutation RegisterAsCustomer {
+      registerAsCustomer { id name }
+    }
+  ''';
+
   Future<void> loginWithEmail(String email, String password) async {
     _logRequest('loginWithEmail [Firebase]', {'email': email});
     try {
@@ -117,6 +123,19 @@ class AuthRemoteDs {
     }
   }
 
+  Future<void> registerInBackend(String name) async {
+    _logRequest('registerInBackend [registerAsCustomer + updateProfile]', {'name': name});
+    final r1 = await _client.mutate(
+      MutationOptions(document: gql(_registerAsCustomerMutation)),
+    );
+    _check('registerInBackend.registerAsCustomer', r1);
+    final r2 = await _client.mutate(
+      MutationOptions(document: gql(_updateProfileMutation), variables: {'name': name}),
+    );
+    _check('registerInBackend.updateProfile', r2);
+    _logSuccess('registerInBackend', name);
+  }
+
   Future<void> updateProfileName(String name) async {
     _logRequest('updateProfileName [mutation: UpdateProfile]', {'name': name});
     final result = await _client.mutate(
@@ -136,10 +155,10 @@ class AuthRemoteDs {
   }
 
   Future<Map<String, dynamic>> validateAppAccess() async {
-    _logRequest('validateAppAccess [mutation: ValidateAppAccess]', {'appId': 'STAFF'});
-    final result = await _client.mutate(
-      MutationOptions(
-        document: gql(_validateAppAccessMutation),
+    _logRequest('validateAppAccess [query: ValidateAppAccess]', {'appId': 'STAFF'});
+    final result = await _client.query(
+      QueryOptions(
+        document: gql(_validateAppAccessQuery),
         variables: const {'appId': 'STAFF'},
         fetchPolicy: FetchPolicy.networkOnly,
       ),
