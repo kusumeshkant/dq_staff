@@ -2,6 +2,7 @@ import 'package:dq_staff/src/service_core/networks/graphql_client_provider.dart'
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
+import '../../../service_core/networks/app_access_exception.dart';
 
 class AuthRemoteDs {
   // Always use the current client so reinitWithToken() is picked up immediately
@@ -95,12 +96,6 @@ class AuthRemoteDs {
     }
   ''';
 
-  static const _registerAsCustomerMutation = r'''
-    mutation RegisterAsCustomer {
-      registerAsCustomer { id name }
-    }
-  ''';
-
   Future<void> loginWithEmail(String email, String password) async {
     _logRequest('loginWithEmail [Firebase]', {'email': email});
     try {
@@ -121,19 +116,6 @@ class AuthRemoteDs {
       debugPrint('╚══ [StaffAuth] registerWithEmail ✗  $e');
       rethrow;
     }
-  }
-
-  Future<void> registerInBackend(String name) async {
-    _logRequest('registerInBackend [registerAsCustomer + updateProfile]', {'name': name});
-    final r1 = await _client.mutate(
-      MutationOptions(document: gql(_registerAsCustomerMutation)),
-    );
-    _check('registerInBackend.registerAsCustomer', r1);
-    final r2 = await _client.mutate(
-      MutationOptions(document: gql(_updateProfileMutation), variables: {'name': name}),
-    );
-    _check('registerInBackend.updateProfile', r2);
-    _logSuccess('registerInBackend', name);
   }
 
   Future<void> updateProfileName(String name) async {
@@ -165,10 +147,16 @@ class AuthRemoteDs {
     );
     if (result.hasException) {
       _logError('validateAppAccess', result.exception!);
-      // Pass through backend error messages verbatim — they are already
-      // user-readable (account-separation errors, role errors, etc.).
+      // Carry the server's extensions through, not just the prose. A role
+      // rejection and an unreachable backend need different copy, and the
+      // message text alone is not a reliable way to tell them apart.
       if (result.exception!.graphqlErrors.isNotEmpty) {
-        throw Exception(result.exception!.graphqlErrors.first.message);
+        final err = result.exception!.graphqlErrors.first;
+        throw AppAccessException(
+          err.message,
+          code: err.extensions?['code'] as String?,
+          hint: err.extensions?['hint'] as String?,
+        );
       }
       throw Exception(_errorMessage(result.exception!));
     }

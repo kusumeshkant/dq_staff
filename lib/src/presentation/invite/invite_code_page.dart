@@ -51,10 +51,68 @@ class InviteCodePage extends StatelessWidget {
                   style: AppTypography.body
                       .copyWith(color: AppColors.textSecondary),
                 ),
-                const SizedBox(height: AppSpacing.huge),
+                const SizedBox(height: AppSpacing.xxl),
+
+                // Email verification gate — the backend refuses invites for
+                // an unverified email, so this comes first.
+                Obx(() => c.emailVerified.value
+                    ? Row(
+                        key: const Key('invite-email-verified'),
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.verified_rounded, color: AppColors.success, size: 18),
+                          const SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            child: Text('${c.email} is verified',
+                                style: AppTypography.bodySmall.copyWith(color: AppColors.success)),
+                          ),
+                        ],
+                      )
+                    : Container(
+                        key: const Key('invite-verify-panel'),
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        decoration: BoxDecoration(
+                          color: AppColors.glassWhite07,
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                          border: Border.all(color: AppColors.glassWhite15),
+                        ),
+                        child: Column(
+                          children: [
+                            Text('Verify your email', style: AppTypography.titleSmall),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              'We sent a link to ${c.email}. Open it, then come back and tap "I\'ve verified".',
+                              textAlign: TextAlign.center,
+                              style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            SizedBox(
+                              width: double.infinity,
+                              child: DsButton(
+                                key: const Key('invite-check-verified'),
+                                label: "I've verified",
+                                isLoading: c.isChecking.value,
+                                onPressed: c.isChecking.value ? null : c.checkVerified,
+                                width: double.infinity,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            TextButton(
+                              key: const Key('invite-resend'),
+                              onPressed: c.resendCooldown.value > 0 ? null : c.resendVerification,
+                              child: Text(c.resendCooldown.value > 0
+                                  ? 'Resend email (${c.resendCooldown.value}s)'
+                                  : 'Resend email'),
+                            ),
+                          ],
+                        ),
+                      )),
+                const SizedBox(height: AppSpacing.xxl),
 
                 // Code input
                 TextField(
+                  key: const Key('invite-code-field'),
                   controller: c.codeCtrl,
                   textCapitalization: TextCapitalization.characters,
                   textAlign: TextAlign.center,
@@ -90,6 +148,17 @@ class InviteCodePage extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
+                Obx(() => c.infoMessage.value.isEmpty
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: Text(
+                          c.infoMessage.value,
+                          textAlign: TextAlign.center,
+                          style: AppTypography.bodySmall.copyWith(color: AppColors.success),
+                        ),
+                      )),
+
                 // Error message
                 Obx(() => c.errorMessage.value.isEmpty
                     ? const SizedBox.shrink()
@@ -109,6 +178,7 @@ class InviteCodePage extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: Obx(() => DsButton(
+                        key: const Key('invite-join'),
                         label: 'Join Store',
                         isLoading: c.isLoading.value,
                         onPressed: c.isLoading.value ? null : c.submitCode,
