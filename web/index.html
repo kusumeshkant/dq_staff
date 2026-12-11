@@ -112,6 +112,86 @@
     });
   </script>
 
+  <script>
+    // WP-17: service worker + the bridge the app reads (lib/src/service_core/pos/pwa/).
+    // window.dqPwa: online, updateReady, subscribe(fn(type)), applyUpdate(), warm().
+    // Events passed to fn: 'online', 'offline', 'update-ready'.
+    // A new version is never applied by itself: only applyUpdate() (which the
+    // app calls only when no bill is open) or closing every window.
+    (function () {
+      var subs = [];
+      var pwa = window.dqPwa = {
+        online: navigator.onLine,
+        updateReady: false,
+        supported: 'serviceWorker' in navigator,
+        subscribe: function (fn) { subs.push(fn); },
+        applyUpdate: function () { return false; },
+        warm: function () {}
+      };
+      function emit(type) {
+        subs.forEach(function (fn) { try { fn(type); } catch (e) { console.error(e); } });
+      }
+      // navigator.onLine=false is trusted; true is not (a network with no
+      // internet still says true), so the app's own host is probed. The probe
+      // file is never cached by sw.js. Any HTTP answer counts as online.
+      function setOnline(value) {
+        if (pwa.online !== value) { pwa.online = value; emit(value ? 'online' : 'offline'); }
+      }
+      function probe() {
+        if (!navigator.onLine) { setOnline(false); return; }
+        fetch('precache_manifest.json?probe=' + Date.now(), { cache: 'no-store' })
+          .then(function () { setOnline(true); }, function () { setOnline(false); });
+      }
+      window.addEventListener('online', probe);
+      window.addEventListener('offline', function () { setOnline(false); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) probe(); });
+      setInterval(probe, 30000);
+      probe();
+      if (!pwa.supported) return;
+
+      var wantReload = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        // Only after the user asked for the update; never on first install.
+        if (wantReload) { wantReload = false; window.location.reload(); }
+      });
+
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+          function checkWaiting() {
+            if (reg.waiting && navigator.serviceWorker.controller && !pwa.updateReady) {
+              pwa.updateReady = true;
+              emit('update-ready');
+            }
+          }
+          checkWaiting();
+          reg.addEventListener('updatefound', function () {
+            var w = reg.installing;
+            if (w) w.addEventListener('statechange', function () { if (w.state === 'installed') checkWaiting(); });
+          });
+          setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
+
+          pwa.applyUpdate = function () {
+            if (!reg.waiting) return false;
+            wantReload = true;
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            return true;
+          };
+          // Cache CDN library files (Firebase SDK, fonts) the page loaded
+          // before the worker controlled it, so the next start works offline.
+          pwa.warm = function () {
+            navigator.serviceWorker.ready.then(function (r) {
+              var urls = performance.getEntriesByType('resource').map(function (e) { return e.name; });
+              if (r.active) r.active.postMessage({ type: 'WARM', urls: urls });
+            });
+          };
+          pwa.warm();
+          window.addEventListener('flutter-first-frame', function () { pwa.warm(); });
+          setTimeout(pwa.warm, 15000);
+        }).catch(function (e) { console.warn('[DQ-Staff] service worker registration failed', e); });
+      });
+    })();
+  </script>
+
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

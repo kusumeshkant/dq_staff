@@ -1,12 +1,14 @@
 {
+    "id": "/",
     "name": "DQ Staff",
-    "short_name": "DQ Staff",
-    "start_url": ".",
-    "display": "standalone",
-    "background_color": "#1e293b",
-    "theme_color": "#1e293b",
+    "short_name": "DQ",
     "description": "DQ staff tool — validate exit QR codes and manage live orders in-store.",
+    "start_url": "./?source=pwa",
+    "scope": "./",
+    "display": "standalone",
     "orientation": "any",
+    "background_color": "#0D1B2A",
+    "theme_color": "#0D1B2A",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -30,6 +30,10 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web --release
+      # WP-17: build the service worker into build/web (fails if the build is
+      # not a WP-17 shell) and test its build + routing rules.
+      - run: node tool/build_sw.mjs --dir build/web
+      - run: node --test "test/pos/*.test.mjs"
 
   secret-scan:
     runs-on: ubuntu-latest
