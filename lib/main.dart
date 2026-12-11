@@ -12,9 +12,12 @@ import 'package:dq_staff/src/presentation/home/home_binding.dart';
 import 'package:dq_staff/src/presentation/home/home_page.dart';
 import 'package:dq_staff/src/presentation/invite/invite_code_binding.dart';
 import 'package:dq_staff/src/presentation/invite/invite_code_page.dart';
+import 'package:dq_staff/src/presentation/pos/shell/pwa_shell_banner.dart';
 import 'package:dq_staff/src/service_core/auth/session_manager.dart';
 import 'package:dq_staff/src/service_core/networks/graphql_client_provider.dart';
 import 'package:dq_staff/src/service_core/notifications/notification_service.dart';
+import 'package:dq_staff/src/service_core/pos/pwa/pwa_bridge.dart';
+import 'package:dq_staff/src/service_core/pos/pwa/pwa_shell_service.dart';
 import 'package:dq_staff/src/theme/app_theme.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -92,6 +95,9 @@ Future<void> _bootstrap() async {
   }
 
   // ── Step 3: GetX services ───────────────────────────────────────────────────
+  // PWA shell state (WP-17): offline banner, update prompt, bill-open hook.
+  Get.put(PwaShellService(createPwaBridge()), permanent: true);
+
   debugPrint('[DQ-Staff] startup: SessionManager...');
   final sessionManager = Get.put(SessionManager());
   debugPrint('[DQ-Staff] startup: SessionManager OK');
@@ -219,6 +225,8 @@ class DQStaffApp extends StatelessWidget {
       themeMode: ThemeMode.dark,
       initialBinding: binding,
       navigatorObservers: [AnalyticsNavigatorObserver()],
+      // WP-17: offline / update-ready banners above every page.
+      builder: (context, child) => PwaShellBanner(child: child ?? const SizedBox.shrink()),
       home: home,
     );
   }
