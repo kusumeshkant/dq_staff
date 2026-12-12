@@ -112,6 +112,9 @@ void main() {
       expect(istDateTime(DateTime.utc(2026, 12, 12, 18, 30)), '13-12-2026 00:00');
       expect(placeOfSupply('27'), '27-MH');
       expect(placeOfSupply('99'), '99');
+      expect(placeOfSupplyFull('29'), '29-Karnataka');
+      expect(placeOfSupplyFull('99'), '99');
+      expect(gstStateName.keys, unorderedEquals(gstStateShort.keys));
     });
 
     test('wrapText wraps words, indents follow-on rows, cuts long words', () {

@@ -46,6 +46,26 @@ String placeOfSupply(String code) {
   return short == null ? code : '$code-$short';
 }
 
+/// GST state code → state / UT name as in the GST state code list, for the
+/// A4 invoice's "Place of supply: 29-Karnataka".
+const gstStateName = <String, String>{
+  '01': 'Jammu and Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh', //
+  '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh',
+  '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh', '13': 'Nagaland', '14': 'Manipur',
+  '15': 'Mizoram', '16': 'Tripura', '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal',
+  '20': 'Jharkhand', '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat',
+  '26': 'Dadra and Nagar Haveli and Daman and Diu', '27': 'Maharashtra', '29': 'Karnataka',
+  '30': 'Goa', '31': 'Lakshadweep', '32': 'Kerala', '33': 'Tamil Nadu', '34': 'Puducherry',
+  '35': 'Andaman and Nicobar Islands', '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh',
+  '97': 'Other Territory',
+};
+
+/// "29" → "29-Karnataka" (unknown codes print as given).
+String placeOfSupplyFull(String code) {
+  final name = gstStateName[code];
+  return name == null ? code : '$code-$name';
+}
+
 /// Rupees without the sign, Indian grouping: 279900 → "2,799.00".
 String money(int paise) => formatInr(paise, symbol: false);
 

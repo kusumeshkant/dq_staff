@@ -178,6 +178,25 @@ pw.Page _rollPage(ReceiptInvoice inv, PrintFormat format, ReceiptFonts fonts) {
 
 // ── A4 ─────────────────────────────────────────────────────────────────────
 
+/// The label/value pairs in the A4 header box, in print order. Place of
+/// supply carries the full state name ("29-Karnataka"); a tax invoice also
+/// states reverse charge (Rule 46(p)).
+List<(String, String)> a4MetaFields(ReceiptInvoice inv) {
+  final isInv = inv.docType == ReceiptDocType.inv;
+  return [
+    (isInv ? 'Invoice no.' : 'Bill no.', inv.number),
+    ('Date', istDateTime(inv.issuedAt)),
+    ('Place of supply', placeOfSupplyFull(inv.placeOfSupplyStateCode)),
+    ('Supply', inv.interState ? 'Inter-state (IGST)' : 'Intra-state'),
+    if (isInv) ('Reverse charge', inv.reverseCharge ? 'Yes' : 'No'),
+    if (inv.cashierName != null) ('Cashier', inv.cashierName!),
+    if (inv.counterName != null) ('Counter', inv.counterName!),
+  ];
+}
+
+/// Signature block under the A4 invoice (Rule 46(q) / 49).
+const a4SignatoryLabel = 'Authorised signatory';
+
 pw.MultiPage _a4Page(ReceiptInvoice inv, ReceiptFonts fonts) {
   final isInv = inv.docType == ReceiptDocType.inv;
   final inter = inv.interState;
@@ -188,11 +207,16 @@ pw.MultiPage _a4Page(ReceiptInvoice inv, ReceiptFonts fonts) {
   final grey = PdfColor.fromInt(0xFF5B6B7C);
   final line = PdfColor.fromInt(0xFFB8C2CC);
 
+  // A long value (e.g. "26-Dadra and Nagar Haveli and Daman and Diu") wraps
+  // inside its column instead of overflowing it.
   pw.Widget kv(String k, String v, {bool strong = false}) => pw.Row(
-    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
       pw.Text(k, style: strong ? bold : base),
-      pw.Text(v, style: strong ? bold : base),
+      pw.SizedBox(width: 6),
+      pw.Expanded(
+        child: pw.Text(v, style: strong ? bold : base, textAlign: pw.TextAlign.right),
+      ),
     ],
   );
 
@@ -322,12 +346,7 @@ pw.MultiPage _a4Page(ReceiptInvoice inv, ReceiptFonts fonts) {
                   textAlign: pw.TextAlign.right,
                 ),
                 pw.SizedBox(height: 4),
-                kv(isInv ? 'Invoice no.' : 'Bill no.', inv.number, strong: true),
-                kv('Date', istDateTime(inv.issuedAt)),
-                kv('Place of supply', placeOfSupply(inv.placeOfSupplyStateCode)),
-                kv('Supply', inter ? 'Inter-state (IGST)' : 'Intra-state'),
-                if (inv.cashierName != null) kv('Cashier', inv.cashierName!),
-                if (inv.counterName != null) kv('Counter', inv.counterName!),
+                for (final (i, (k, v)) in a4MetaFields(inv).indexed) kv(k, v, strong: i == 0),
               ],
             ),
           ),
@@ -401,18 +420,50 @@ pw.MultiPage _a4Page(ReceiptInvoice inv, ReceiptFonts fonts) {
         ],
       ),
       pw.SizedBox(height: 12),
-      if (!isInv && s.composition)
-        pw.Text('Composition taxable person, not eligible to collect tax on supplies.', style: bold),
-      pw.Text(
-        [
-          'MRP inclusive of all taxes.',
-          if (inv.returnPolicyDays != null && inv.returnPolicyDays! > 0)
-            'Exchange within ${inv.returnPolicyDays} days with this bill.',
-          'Computer-generated $docWord.',
-        ].join(' '),
-        style: base,
+      pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Expanded(
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                if (!isInv && s.composition)
+                  pw.Text('Composition taxable person, not eligible to collect tax on supplies.', style: bold),
+                pw.Text(
+                  [
+                    'MRP inclusive of all taxes.',
+                    if (inv.returnPolicyDays != null && inv.returnPolicyDays! > 0)
+                      'Exchange within ${inv.returnPolicyDays} days with this bill.',
+                    'Computer-generated $docWord.',
+                  ].join(' '),
+                  style: base,
+                ),
+                if (inv.footer != null && inv.footer!.trim().isNotEmpty) pw.Text(inv.footer!, style: base),
+              ],
+            ),
+          ),
+          pw.SizedBox(width: 12),
+          pw.SizedBox(
+            width: 65 * PdfPageFormat.mm,
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.end,
+              children: [
+                pw.Text('For ${s.legalName}', style: bold, textAlign: pw.TextAlign.right),
+                pw.SizedBox(height: 14 * PdfPageFormat.mm), // room to sign / stamp
+                pw.Container(
+                  width: 50 * PdfPageFormat.mm,
+                  decoration: pw.BoxDecoration(
+                    border: pw.Border(top: pw.BorderSide(color: grey, width: 0.6)),
+                  ),
+                  padding: const pw.EdgeInsets.only(top: 2),
+                  alignment: pw.Alignment.centerRight,
+                  child: pw.Text(a4SignatoryLabel, style: base),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
-      if (inv.footer != null && inv.footer!.trim().isNotEmpty) pw.Text(inv.footer!, style: base),
       pw.SizedBox(height: 10),
       pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.end,

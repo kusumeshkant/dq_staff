@@ -184,6 +184,7 @@ class ReceiptInvoice {
     this.receiptUrl,
     this.returnPolicyDays,
     this.footer,
+    this.reverseCharge = false,
   });
 
   final String number;
@@ -212,6 +213,10 @@ class ReceiptInvoice {
 
   /// Store footer from the GST profile (`invoiceFooter`).
   final String? footer;
+
+  /// Tax payable on reverse charge (Rule 46(p)). Retail sales by the store
+  /// are always "No"; the A4 tax invoice prints the line either way.
+  final bool reverseCharge;
 
   bool get isDuplicate => printCount > 0;
 

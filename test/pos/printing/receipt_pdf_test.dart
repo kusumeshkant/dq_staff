@@ -55,6 +55,52 @@ void main() {
     return [for (final p in doc.document.pdfPageList.pages) p.pageFormat];
   }
 
+  group('A4 header (B2B fields)', () {
+    Map<String, String> meta(ReceiptInvoice inv) => {for (final (k, v) in a4MetaFields(inv)) k: v};
+
+    test('place of supply has the full state name; tax invoice says reverse charge: No', () {
+      expect(a4MetaFields(templateInvoice).first, ('Invoice no.', templateInvoice.number));
+      expect(meta(templateInvoice), containsPair('Place of supply', '27-Maharashtra'));
+      expect(meta(templateInvoice), containsPair('Reverse charge', 'No'));
+      expect(meta(b2bInterStateInvoice), containsPair('Place of supply', '29-Karnataka'));
+      expect(meta(b2bInterStateInvoice), containsPair('Supply', 'Inter-state (IGST)'));
+      expect(meta(b2bInterStateInvoice), containsPair('Reverse charge', 'No'));
+    });
+
+    test('reverse charge prints Yes when set; a bill of supply has no reverse-charge line', () {
+      final rc = ReceiptInvoice(
+        number: templateInvoice.number,
+        docType: ReceiptDocType.inv,
+        issuedAt: templateInvoice.issuedAt,
+        seller: templateInvoice.seller,
+        placeOfSupplyStateCode: '26',
+        lines: templateInvoice.lines,
+        totals: templateInvoice.totals,
+        reverseCharge: true,
+      );
+      expect(meta(rc), containsPair('Reverse charge', 'Yes'));
+      expect(meta(rc), containsPair('Place of supply', '26-Dadra and Nagar Haveli and Daman and Diu'));
+      expect(a4MetaFields(compositionInvoice).first.$1, 'Bill no.');
+      expect(meta(compositionInvoice).containsKey('Reverse charge'), isFalse);
+      expect(meta(compositionInvoice), containsPair('Place of supply', '09-Uttar Pradesh'));
+    });
+
+    test('the longest state name and the signatory block fit the A4 page', () async {
+      final longName = ReceiptInvoice(
+        number: templateInvoice.number,
+        docType: ReceiptDocType.inv,
+        issuedAt: templateInvoice.issuedAt,
+        seller: templateInvoice.seller,
+        placeOfSupplyStateCode: '26',
+        lines: templateInvoice.lines,
+        totals: templateInvoice.totals,
+        taxSummary: templateInvoice.taxSummary,
+      );
+      expect(await pages(longName, PrintFormat.a4), hasLength(1));
+      expect(a4SignatoryLabel, 'Authorised signatory');
+    });
+  });
+
   group('page geometry', () {
     test('80 mm: one page, paper width, height grows with the receipt', () async {
       final p = await pages(templateInvoice, PrintFormat.roll80);
