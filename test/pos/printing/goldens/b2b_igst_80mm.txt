@@ -1,0 +1,36 @@
+              Brand Factory Outlet
+                  Linking Road
+ Very Long Retail Company Name Private Limited
+             GSTIN 27ABCDE1234F1Z5
+         Shop 12, Linking Rd, Bandra W
+                 Mumbai 400050
+               Ph: 022 4000 1234
+                  TAX INVOICE
+Inv: C2I/2627/004512            11-12-2026 09:35
+Cashier: Anjali    Counter: C2    Place: 29-KA
+Bill to: Acme Uniforms LLP
+GSTIN: 29AAACA1234B1Z9
+42, 3rd Cross, Indiranagar, Bengaluru 560038
+Ph: 98XXXXXX21
+------------------------------------------------
+Item                 HSN Qty      Rate    Amount
+Corporate blazer wool blend charcoal 40
+  62033100  50 x 4,499.00            2,24,950.00
+Cola 300 ml     22021010  10     40.00    400.00
+------------------------------------------------
+Bill discount                         -11,267.50
+Items: 60                     Total  2,14,082.50
+GST        Taxable      IGST      Cess
+12%    1,90,805.80 22,896.70      0.00
+28%         271.43     76.00     32.57
+Total  1,91,077.23 22,972.70     32.57
+Round-off                                  -0.50
+NET PAYABLE                         ₹2,14,082.00
+Card 1,14,082.00  Ref 889102
+Khata 1,00,000.00
+Balance due (khata)                  1,00,000.00
+------------------------------------------------
+MRP inclusive of all taxes. Computer-generated
+invoice.
+        Thank you for shopping with us!
+           [BARCODE: C2I/2627/004512]
