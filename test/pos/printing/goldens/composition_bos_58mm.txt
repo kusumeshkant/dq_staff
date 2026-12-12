@@ -1,0 +1,23 @@
+         Sharma Kirana
+         Ramesh Sharma
+     GSTIN 09ABCPS1234K1Z2
+ 12 Hazratganj, Lucknow 226001
+         BILL OF SUPPLY
+Bill: C1B/2627/000007
+                13-12-2026 00:00
+Cashier: Ramesh    Place: 09-UP
+--------------------------------
+Basmati rice 5 kg
+  1 x 645.00              645.00
+--------------------------------
+Items: 1           Total  645.00
+Round-off                   0.00
+NET PAYABLE              ₹645.00
+UPI  645.00  UTR T261XXX1830
+--------------------------------
+Composition taxable person, not
+eligible to collect tax on
+supplies.
+MRP inclusive of all taxes.
+Computer-generated bill.
+   [BARCODE: C1B/2627/000007]
