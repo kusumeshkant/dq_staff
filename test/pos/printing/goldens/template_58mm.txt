@@ -1,0 +1,34 @@
+        STORE TRADE NAME
+       Legal Name Pvt Ltd
+     GSTIN 27ABCDE1234F1Z5
+ Shop 12, Linking Rd, Bandra W,
+         Mumbai 400050
+          TAX INVOICE
+Inv: C1I/2627/000123
+                06-12-2026 18:42
+Cashier: Ravi    Counter: C1
+Place: 27-MH
+--------------------------------
+Linen shirt L Blue
+  6205  1 x 2,799.00    2,799.00
+  Discount               -420.00
+Chino 32 Khaki
+  6203  2 x 1,299.00    2,598.00
+Socks 3-pack
+  6115  1 x 399.00        399.00
+--------------------------------
+Items: 4         Total  5,376.00
+GST      Taxable    CGST    SGST
+5%      5,120.00  127.99  128.01
+Round-off                   0.00
+NET PAYABLE            ₹5,376.00
+Cash 2,000.00 (tendered
+  2,500.00, change 500.00)
+UPI  3,376.00  UTR 4521XXXX8890
+--------------------------------
+MRP inclusive of all taxes.
+Exchange within 7 days with this
+bill. Computer-generated
+invoice.
+   [BARCODE: C1I/2627/000123]
+[QR: https://r.example/r/k3JdQ9xT2mVb]
